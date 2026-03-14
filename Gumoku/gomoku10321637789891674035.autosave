@@ -1,0 +1,62 @@
+
+from board import Board
+from stone import Stone
+
+# Constants
+BOARD_SIZE = 3
+CELL_SIZE = 100
+MARGIN = 80
+
+# Game objects
+game_board = None
+current_player = 1  # 1 = black, 2 = white
+game_over = False
+
+
+def setup():
+    """Initialize the game window"""
+    global game_board
+    size(BOARD_SIZE * CELL_SIZE + 2 * MARGIN, 
+         BOARD_SIZE * CELL_SIZE + 2 * MARGIN)
+    game_board = Board(BOARD_SIZE, CELL_SIZE, MARGIN)
+    game_board.draw()
+
+
+def draw():
+    """Main draw loop"""
+    pass
+
+
+def mousePressed():
+    """Handle mouse clicks to place stones"""
+    global current_player, game_over
+    
+    if game_over:
+        return
+    
+    # Try to place a stone
+    row, col = game_board.get_nearest_intersection(mouseX, mouseY)
+    
+    if row is not None and col is not None:
+        if game_board.is_empty(row, col):
+            # Create and place stone
+            stone = Stone(current_player)
+            game_board.place_stone(row, col, stone)
+            
+            # Redraw board
+            game_board.draw()
+            
+            # Check if board is full
+            if game_board.is_full():
+                game_over = True
+                println("=" * 40)
+                println("GAME OVER! The board is full.")
+                println("Total stones placed: " + str(game_board.get_stone_count()))
+                println("=" * 40)
+            else:
+                # Switch player
+                current_player = 2 if current_player == 1 else 1
+                println("Stone placed at (" + str(row) + ", " + str(col) + ")")
+                println("Next player: " + ("Black" if current_player == 1 else "White"))
+        else:
+            println("Position already occupied! Try another spot.")

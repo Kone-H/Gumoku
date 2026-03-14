@@ -1,0 +1,54 @@
+from board import Board
+from stone import Stone
+
+# Constants
+CELL_NUM = 5
+CELL_SIZE = 100
+MARGIN = 80
+
+
+game_board = None
+current_player = 1  # 1 = black, 2 = white
+game_over = False
+
+
+def setup():
+    """Initialize the game window"""
+    global game_board
+    size(CELL_NUM * CELL_SIZE + 2 * MARGIN,
+         CELL_NUM * CELL_SIZE + 2 * MARGIN)
+    game_board = Board(CELL_NUM, CELL_SIZE, MARGIN)
+    game_board.draw()
+
+
+def draw():
+    """Main draw loop"""
+    pass
+
+
+def mousePressed():
+    """Handle mouse clicks to place stones"""
+    global current_player, game_over
+
+    if game_over:
+        return
+
+    # Try to place a stone
+    row, col = game_board.get_nearest_intersection(mouseX, mouseY)
+
+    if row is not None and col is not None:
+        if game_board.is_empty(row, col):
+            # Create and place stone
+            stone = Stone(current_player)
+            game_board.place_stone(row, col, stone)
+
+            # Redraw board
+            game_board.draw()
+
+            # Check if board is full
+            if game_board.is_full():
+                game_over = True
+
+            else:
+                # Switch player
+                current_player = 2 if current_player == 1 else 1
